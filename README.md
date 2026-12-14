@@ -2,19 +2,19 @@
 
 Author: Space Ocean Corp
 License: Apache-2.0 (see LICENSE and NOTICE)
-Version: 1, 14 December 2026. Sections 1 to 3 report finished results. Section 4 is an open question and will be updated when the finer-grid check is done. All quantities are normalised.
+Version: 2, 14 December 2026. Sections 1 to 4 report finished results; section 4, open in Version 1, is now answered (see the update log at the end). All quantities are normalised.
 
 ## Summary
 
 - **Settled.** Adding a rate (derivative) term to a tilt-feedback law creates a fast, non-oscillating, tilt-type mode (2.4 to 5.6 per tau_A) that converges with the grid. A 0.05 tau_A first-order filter on the rate does not remove it. Reversing the sign of the rate term removes the real mode, but the system still grows.
-- **Cautionary.** A proportional law that holds on a coarse grid (h 0.08 R_out, critical sensor lag 0.027 tau_A) does not hold at any scanned lag on finer grids (h 0.05 R_out). There a fast over-stable mode appears and its growth rises with each refinement (3.99, 6.81, 8.13 per tau_A at h 0.05, 0.04, 0.033).
-- **Open question.** Whether that fast mode is physical or a resolution effect is not yet known. A check at h 0.025 is the next step (section 4, to be updated).
+- **Cautionary.** A proportional law that holds on a coarse grid (h 0.08, critical sensor lag 0.027 tau_A) does not hold at any scanned lag on finer grids (h 0.05 and finer). There a fast over-stable mode appears and its growth rises with each refinement (3.99, 6.81, 8.13 per tau_A at h 0.05, 0.04, 0.033).
+- **Answered (Version 2).** That fast mode is a resolution effect of the ring's edge, not a converged physical mode: at h 0.025 its growth keeps rising (10.95 per tau_A), and half its kinetic energy sits in a layer under one cell wide that shrinks with the grid. Whether the proportional law holds at zero lag is not shown either way. The slow lag mode does settle, with a critical lag near 0.017 tau_A on the finer grids (section 4).
 
 ## 1. Model
 
 - **Plasma.** A compact torus in a Taylor (force-free, minimum-energy) state: a ring whose tilt mode (toroidal mode number n = 1) is unstable without control. The ring sits inside an outside region with a fixed resistivity, eta_out = 30 in the model's normalised units, in every case reported here.
 - **Units.** Lengths in R_out (the ring's outer radius), time in tau_A (the Alfven time), fields in B_a. Every rate is an amplitude growth rate gamma tau_A (the energy grows at 2 gamma). Each rate is an eigenvalue of the linearised problem, not a bound. A case **holds** when no mode found grows faster than 0.001 per tau_A.
-- **Grid.** The linear problem is discretised with grid spacing h (in R_out); h 0.08, 0.05, 0.04 and 0.033 are used below.
+- **Grid.** The linear problem is discretised with grid spacing h, in the code's length unit, in which R_out = 1.05; so h in R_out is h / 1.05 (h 0.05 is 0.048 R_out). h 0.08, 0.05, 0.04, 0.033 and 0.025 are used below.
 - **Actuator.** External saddle windings apply a horizontal field B_x and a field gradient dB_z/dx.
 - **Control law, with sensor lag.** The sensor lag tau_c is a first-order response acting on the whole law:
 
@@ -34,7 +34,7 @@ Scan: g_d = g_sd of 0, 0.25, 0.5 and 1; sensor lag tau_c of 0, 0.01, 0.03, 0.1 a
 
 **2.2 It converges with the grid.** g_d = 0.5, lag 0.1:
 
-| h (R_out) | Real mode, per tau_A |
+| h | Real mode, per tau_A |
 |---|---|
 | 0.08 | 4.40 |
 | 0.05 | 3.24 |
@@ -65,7 +65,7 @@ Proportional law only (g_d = g_sd = 0).
 
 **The fast over-stable mode at lag 0 rises as the grid is refined:**
 
-| h (R_out) | Fast over-stable mode at lag 0, per tau_A |
+| h | Fast over-stable mode at lag 0, per tau_A |
 |---|---|
 | 0.08 | none found |
 | 0.05 | 3.99 ± 14.2i |
@@ -74,25 +74,39 @@ Proportional law only (g_d = g_sd = 0).
 
 The mode has little tilt content (tilt overlap 0.11 to 0.14 across the three grids) and almost no motion near the axis. Its growth has not converged: it rose by 71% from h 0.05 to 0.04 and by 19% from 0.04 to 0.033.
 
-**What follows.** The statement "the proportional law holds to a sensor lag of 0.01 tau_A" is true on h 0.08 only. On every finer grid tried, nothing holds. A feedback margin found on one grid is not a result until a refinement confirms it, and a mode that grows with refinement has to be shown either converged (physical) or numerical before any margin is claimed.
+**What follows.** The statement "the proportional law holds to a sensor lag of 0.01 tau_A" is true on h 0.08 only. On every finer grid tried, nothing holds. A feedback margin found on one grid is not a result until a refinement confirms it, and a mode that grows with refinement has to be shown either converged (physical) or numerical before any margin is claimed. Section 4 shows this mode to be a resolution effect of the ring's edge.
 
-## 4. Open question: is the fast mode physical or a resolution effect?
+## 4. Answered: the fast mode is a resolution effect of the ring's edge
 
-This question is open. The fast over-stable mode of section 3 has not converged over the grids run so far. The next step is a run at h 0.025 (or an equivalent test of the resolution at the ring's edge). This section will be updated with the result.
+**Question (Version 1).** Is the fast over-stable mode of section 3 physical, or a resolution effect? It had not converged over h 0.05, 0.04 and 0.033.
 
-| h (R_out) | Fast over-stable mode at lag 0, per tau_A | Change in growth from the previous grid |
-|---|---|---|
-| 0.05 | 3.99 ± 14.2i | |
-| 0.04 | 6.81 ± 12.8i | +71% |
-| 0.033 | 8.13 ± 10.9i | +19% |
-| 0.025 | not yet run | |
+**Check.** The same model and matrices, one grid finer (h 0.025, 2,470 cells inside the ring), and on every grid the layer that holds the mode's kinetic energy: the narrowest band of distance from the ring's edge (the separatrix) that holds half the mode's kinetic energy. Each rate is an eigenvalue found by shift-invert Arnoldi with a first-order error bound under 1e-7 per tau_A; the h 0.05 mode reproduces the section 3 value to five digits. On h 0.025 the search was local to this mode (no other mode lies within 13 to 16 per tau_A of the shifts used); the real-axis scan of section 1 was run on the coarser grids.
 
-How the result will be read:
+| h | h in R_out | Fast over-stable mode at lag 0, per tau_A | Change in growth from the previous grid | Half-width of the half-energy layer, R_out | Same, in cells | Layer centre inside the edge, cells | Kinetic energy within two cells of the edge |
+|---|---|---|---|---|---|---|---|
+| 0.05 | 0.048 | 3.99 ± 14.2i | | 0.041 | 0.86 | 1.46 | 51% |
+| 0.04 | 0.038 | 6.81 ± 12.8i | +71% | 0.027 | 0.71 | 0.89 | 59% |
+| 0.033 | 0.032 | 8.13 ± 10.9i | +19% | 0.023 | 0.73 | 0.89 | 60% |
+| 0.025 | 0.024 | 10.95 ± 7.26i | +35% | 0.016 | 0.67 | 0.87 | 61% |
 
-- Growth that levels off at h 0.025 points to a physical mode; the proportional law would then not hold at any scanned lag on the converged grid.
-- Growth that keeps rising, or a mode whose shape moves with the grid, points to a resolution effect; the coarse-grid margin would then have to be re-established on a grid where the mode is absent or converged.
-- Either way the figures of section 3 stand as measured.
+(The phased feedback makes the operator complex, so "±" marks two distinct modes of nearly equal growth, not a conjugate pair; the faster is given.)
+
+**Reading.**
+
+- **The growth keeps rising.** The step from h 0.033 to 0.025 (+2.82 per tau_A) is as large as the step from 0.05 to 0.04 (+2.82). There is no sign of levelling off, and the frequency falls at the same time (14.2, 12.8, 10.9, 7.3 per tau_A).
+- **The mode lives in the last cell inside the edge.** The half-energy layer shrinks with the grid (0.041 to 0.016 R_out) but stays at 0.7 to 0.9 of a cell, about one cell inside the separatrix, where density, resistivity and the velocity condition all jump. Where it peaks also moves with the grid (the outer shoulder of the ring on h 0.05, near the outer midplane on h 0.025).
+- **The same mode at lag 0.01 behaves the same way:** 1.28, 2.37, 2.99 and 4.05 per tau_A on h 0.05, 0.04, 0.033 and 0.025, in a layer 1.8 cells wide on every grid.
+- **The slow lag mode settles.** Its critical lag is 0.027, 0.018 and 0.0167 tau_A on h 0.08, 0.05 and 0.04.
+- **The near-neutral modes decay.** At lag 0.01 on h 0.05 and 0.04 every one decays (least damped -1.5e-5 and -4.3e-6 per tau_A); they carry no flow and almost no field.
+
+**What follows.**
+
+- The fast over-stable mode is **not shown to be physical**: it is a resolution effect of the sharp ring edge in this model.
+- The proportional law is **not shown to hold** at zero lag either: with the edge as modelled, every refinement still shows the mode. Settling that needs a model whose edge the grid resolves (a smoothed edge, or a boundary fitted to the separatrix).
+- Leaving the edge mode aside, the margin is set by the slow lag mode, whose critical lag settles near 0.017 tau_A on the finer grids, against 0.027 tau_A on h 0.08: the coarse grid overstated the lag margin by about 1.6 times.
+- Section 3's caution stands as measured: the coarse-grid margin was not a result until refined.
 
 Update log:
 
 - Version 1, 14 December 2026: question open; h 0.025 not yet run.
+- Version 2, 14 December 2026: section 4 answered with the h 0.025 check (the fast mode is a resolution effect of the ring's edge; the slow lag mode settles near 0.017 tau_A). Correction: Version 1 gave the grid spacings h as fractions of R_out; they are in the code's length unit, in which R_out = 1.05, so each h in R_out is h / 1.05 (section 1). The h labels are kept, and no other number changes.
